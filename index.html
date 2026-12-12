@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тренажёр: Цикл for для строк (без range)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    min-height: 100vh;
+    color: #eee;
+    padding: 20px;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #1e1e2e;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  h1 {
+    text-align: center;
+    color: #ffd866;
+    margin-bottom: 20px;
+    font-size: 2em;
+  }
+  h2 { color: #8be9fd; margin: 20px 0 10px; }
+  h3 { color: #50fa7b; margin: 15px 0 8px; }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    background: #2d2d44;
+    border: none;
+    color: #eee;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: 0.3s;
+  }
+  .tab.active { background: #ff79c6; color: #fff; }
+  .tab:hover { background: #44475a; }
+  .tab.active:hover { background: #ff79c6; }
+  .section { display: none; }
+  .section.active { display: block; }
+  pre {
+    background: #282a36;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    border-left: 4px solid #50fa7b;
+    margin: 10px 0;
+  }
+  code { font-family: 'Consolas', monospace; color: #f8f8f2; }
+  .kw { color: #ff79c6; }
+  .str { color: #f1fa8c; }
+  .fn { color: #8be9fd; }
+  .num { color: #bd93f9; }
+  .var { color: #ffb86c; }
+  .com { color: #6272a4; font-style: italic; }
+  .task {
+    background: #2d2d44;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #ffd866;
+  }
+  .task p { margin-bottom: 10px; }
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    background: #282a36;
+    color: #f8f8f2;
+    border: 2px solid #44475a;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Consolas', monospace;
+    font-size: 1em;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: #8be9fd; }
+  .buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  button.action {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .btn-check { background: #50fa7b; color: #282a36; }
+  .btn-hint { background: #ffb86c; color: #282a36; }
+  .btn-skip { background: #6272a4; color: #fff; }
+  button.action:hover { transform: translateY(-2px); opacity: 0.9; }
+  .result {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result.ok { background: #50fa7b33; color: #50fa7b; border: 1px solid #50fa7b; }
+  .result.err { background: #ff555533; color: #ff5555; border: 1px solid #ff5555; }
+  .hint {
+    margin-top: 10px;
+    padding: 12px;
+    background: #ffb86c22;
+    border-left: 4px solid #ffb86c;
+    border-radius: 6px;
+    display: none;
+  }
+  .hint.show { display: block; }
+  .progress {
+    background: #44475a;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 10px 0 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #50fa7b, #8be9fd);
+    width: 0%;
+    transition: width 0.4s;
+  }
+  .score {
+    text-align: center;
+    font-size: 1.2em;
+    color: #ffd866;
+    margin-bottom: 10px;
+  }
+  .expected {
+    background: #282a36;
+    padding: 10px;
+    border-radius: 6px;
+    margin: 8px 0;
+    border-left: 3px solid #bd93f9;
+  }
+  .expected::before {
+    content: "Ожидаемый вывод:";
+    display: block;
+    color: #bd93f9;
+    font-size: 0.85em;
+    margin-bottom: 4px;
+  }
+  .note {
+    background: #44475a33;
+    border-left: 4px solid #8be9fd;
+    padding: 10px 15px;
+    margin: 10px 0;
+    border-radius: 6px;
+  }
+  .important {
+    background: #ff79c633;
+    border-left: 4px solid #ff79c6;
+    padding: 10px 15px;
+    margin: 10px 0;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+ <!-- Кнопка возврата на главную -->
+<div style="position: fixed; top: 15px; left: 15px; z-index: 1000;">
+  <a href="index.html" style="
+    display: inline-block;
+    padding: 10px 18px;
+    background: #1e1e2e;
+    color: #ffd866;
+    text-decoration: none;
+    border-radius: 8px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    border: 2px solid #ffd866;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    transition: all 0.2s;
+  " onmouseover="this.style.background='#ffd866'; this.style.color='#1e1e2e'" 
+     onmouseout="this.style.background='#1e1e2e'; this.style.color='#ffd866'">
+    ← На главную
+  </a>
+</div>
+
+<div class="container">
+  <h1>🔤 Тренажёр: Цикл for для строк (без range)</h1>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="theory">📖 Теория</button>
+    <button class="tab" data-tab="level1">🟢 Уровень 1</button>
+    <button class="tab" data-tab="level2">🟡 Уровень 2</button>
+    <button class="tab" data-tab="level3">🔴 Уровень 3</button>
+  </div>
+
+  <!-- ТЕОРИЯ -->
+  <div class="section active" id="theory">
+    <div class="important">
+      <b>💡 Главная идея:</b> Строка в Python — это уже готовая последовательность символов. Цикл <code class="kw">for</code> может перебирать её <b>напрямую</b>, без помощи <code class="fn">range()</code> или индексов!
+    </div>
+
+    <h2>Прямой перебор символов</h2>
+    <p>Самый питоничный способ пройтись по строке — попросить цикл давать нам каждый символ по очереди.</p>
+    <pre><code><span class="var">text</span> = <span class="str">"Кот"</span>
+<span class="kw">for</span> <span class="var">char</span> <span class="kw">in</span> <span class="var">text</span>:
+    <span class="fn">print</span>(<span class="var">char</span>)
+<span class="com"># Вывод: К / о / т</span></code></pre>
+
+    <h2>Накопление (сборка новой строки)</h2>
+    <p>Мы можем создавать новую строку, добавляя к ней символы по одному.</p>
+    <pre><code><span class="var">text</span> = <span class="str">"мир"</span>
+<span class="var">result</span> = <span class="str">""</span>
+<span class="kw">for</span> <span class="var">char</span> <span class="kw">in</span> <span class="var">text</span>:
+    <span class="var">result</span> += <span class="var">char</span> + <span class="str">"!"</span>
+<span class="fn">print</span>(<span class="var">result</span>)
+<span class="com"># Вывод: м!и!р!</span></code></pre>
+
+    <h2>Подсчёт символов вручную</h2>
+    <p>Вместо <code class="fn">len()</code> можно посчитать длину строки с помощью счётчика.</p>
+    <pre><code><span class="var">text</span> = <span class="str">"Python"</span>
+<span class="var">count</span> = <span class="num">0</span>
+<span class="kw">for</span> <span class="var">char</span> <span class="kw">in</span> <span class="var">text</span>:
+    <span class="var">count</span> += <span class="num">1</span>
+<span class="fn">print</span>(<span class="var">count</span>)
+<span class="com"># Вывод: 6</span></code></pre>
+
+    <h2>Фильтрация символов</h2>
+    <p>Добавив условие <code class="kw">if</code> внутрь цикла, мы можем отбирать только нужные символы.</p>
+    <pre><code><span class="var">text</span> = <span class="str">"программа"</span>
+<span class="kw">for</span> <span class="var">char</span> <span class="kw">in</span> <span class="var">text</span>:
+    <span class="kw">if</span> <span class="var">char</span> == <span class="str">"р"</span>:
+        <span class="fn">print</span>(<span class="str">"Найдена буква р!"</span>)</code></pre>
+
+    <div class="note">
+      <b>🚫 Правило этого тренажёра:</b> В решениях <b>запрещено</b> использовать функцию <code class="fn">range()</code>. Учитесь чувствовать строку как непосредственную последовательность!
+    </div>
+  </div>
+
+  <!-- УРОВЕНЬ 1 -->
+  <div class="section" id="level1">
+    <h2>🟢 Уровень 1 — Простой перебор и подсчёт</h2>
+    <div class="score">Решено: <span id="score1">0</span> / <span id="total1">0</span></div>
+    <div class="progress"><div class="progress-bar" id="bar1"></div></div>
+    <div id="tasks1"></div>
+  </div>
+
+  <!-- УРОВЕНЬ 2 -->
+  <div class="section" id="level2">
+    <h2>🟡 Уровень 2 — Сборка строк и фильтрация</h2>
+    <div class="score">Решено: <span id="score2">0</span> / <span id="total2">0</span></div>
+    <div class="progress"><div class="progress-bar" id="bar2"></div></div>
+    <div id="tasks2"></div>
+  </div>
+
+  <!-- УРОВЕНЬ 3 -->
+  <div class="section" id="level3">
+    <h2>🔴 Уровень 3 — Продвинутая работа с символами</h2>
+    <div class="score">Решено: <span id="score3">0</span> / <span id="total3">0</span></div>
+    <div class="progress"><div class="progress-bar" id="bar3"></div></div>
+    <div id="tasks3"></div>
+  </div>
+</div>
+
+<script>
+// Переключение вкладок
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Вспомогательная функция для строгой проверки отсутствия range()
+const noRange = (code) => !/range\s*\(/.test(code);
+
+// Задания уровня 1
+const tasks1 = [
+  {
+    title: "Задание 1",
+    desc: "Выведите каждый символ строки <b>\"Cat\"</b> на новой строке с помощью цикла <code>for</code>.",
+    expected: "C\na\nt",
+    hint: "for char in \"Cat\":\n    print(char)",
+    check: code => noRange(code) && /for\s+\w+\s+in\s+["']Cat["']\s*:\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  },
+  {
+    title: "Задание 2",
+    desc: "Посчитайте количество символов в строке <b>\"Python\"</b> вручную (без использования функции <code>len()</code>). Выведите результат.",
+    expected: "6",
+    hint: "count = 0\nfor char in \"Python\":\n    count += 1\nprint(count)",
+    check: code => noRange(code) && /\w+\s*=\s*0\s*\n\s*for\s+\w+\s+in\s+["']Python["']\s*:\s*\n\s*\w+\s*\+=\s*1\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  },
+  {
+    title: "Задание 3",
+    desc: "Выведите только букву <b>\"o\"</b> из строки <b>\"Hello\"</b> (используйте условие <code>if</code> внутри цикла).",
+    expected: "o\no",
+    hint: "for char in \"Hello\":\n    if char == \"o\":\n        print(char)",
+    check: code => noRange(code) && /for\s+\w+\s+in\s+["']Hello["']\s*:\s*\n\s*if\s+\w+\s*==\s*["']o["']\s*:\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  }
+];
+
+// Задания уровня 2
+const tasks2 = [
+  {
+    title: "Задание 1",
+    desc: "Пройдите по строке <b>\"abc\"</b> и выведите каждый символ, добавив к нему восклицательный знак (например, <b>a!</b>).",
+    expected: "a!\nb!\nc!",
+    hint: "for char in \"abc\":\n    print(char + \"!\")",
+    check: code => noRange(code) && /for\s+\w+\s+in\s+["']abc["']\s*:\s*\n\s*print\s*\(\s*\w+\s*\+\s*["']!["']\s*\)/.test(code)
+  },
+  {
+    title: "Задание 2",
+    desc: "Посчитайте количество гласных букв (a, e, i, o, u) в строке <b>\"programming\"</b>. Выведите итоговое число.",
+    expected: "3",
+    hint: "count = 0\nfor char in \"programming\":\n    if char in \"aeiou\":\n        count += 1\nprint(count)",
+    check: code => noRange(code) && /\w+\s*=\s*0\s*\n\s*for\s+\w+\s+in\s+["']programming["']\s*:\s*\n\s*if\s+\w+\s+in\s+["']aeiou["']\s*:\s*\n\s*\w+\s*\+=\s*1\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  },
+  {
+    title: "Задание 3",
+    desc: "Выведите каждый символ строки <b>\"Python\"</b>, умноженный на 2 (чтобы получилось <b>PP</b>, <b>yy</b> и т.д.).",
+    expected: "PP\nyy\ntt\nhh\noo\nnn",
+    hint: "for char in \"Python\":\n    print(char * 2)",
+    check: code => noRange(code) && /for\s+\w+\s+in\s+["']Python["']\s*:\s*\n\s*print\s*\(\s*\w+\s*\*\s*2\s*\)/.test(code)
+  }
+];
+
+// Задания уровня 3
+const tasks3 = [
+  {
+    title: "Задание 1",
+    desc: "Дана строка <b>text = \"a b c\"</b>. Соберите новую строку, заменив все пробелы на дефисы <b>\"-\"</b>, и выведите её. (Используйте накопление в новую переменную).",
+    expected: "a-b-c",
+    hint: "text = \"a b c\"\nres = \"\"\nfor char in text:\n    if char == \" \":\n        res += \"-\"\n    else:\n        res += char\nprint(res)",
+    check: code => noRange(code) && /text\s*=\s*["']a b c["']\s*\n\s*\w+\s*=\s*["']["']\s*\n\s*for\s+\w+\s+in\s+text\s*:\s*\n\s*if\s+\w+\s*==\s*["'] ["']\s*:\s*\n\s*\w+\s*\+=\s*["']-["']\s*\n\s*else\s*:\s*\n\s*\w+\s*\+=\s*\w+\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  },
+  {
+    title: "Задание 2",
+    desc: "Посчитайте количество <b>цифр</b> в строке <b>\"a1b2c3\"</b> (используйте строковый метод <code>.isdigit()</code> внутри цикла).",
+    expected: "3",
+    hint: "count = 0\nfor char in \"a1b2c3\":\n    if char.isdigit():\n        count += 1\nprint(count)",
+    check: code => noRange(code) && /\w+\s*=\s*0\s*\n\s*for\s+\w+\s+in\s+["']a1b2c3["']\s*:\s*\n\s*if\s+\w+\.isdigit\(\)\s*:\s*\n\s*\w+\s*\+=\s*1\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  },
+  {
+    title: "Задание 3",
+    desc: "Дана строка <b>word = \"кот\"</b>. Выведите все нарастающие префиксы этой строки: <b>\"к\"</b>, затем <b>\"ко\"</b>, затем <b>\"кот\"</b> (собирайте строку постепенно и выводите на каждой итерации).",
+    expected: "к\nко\nкот",
+    hint: "word = \"кот\"\nprefix = \"\"\nfor char in word:\n    prefix += char\n    print(prefix)",
+    check: code => noRange(code) && /word\s*=\s*["']кот["']\s*\n\s*\w+\s*=\s*["']["']\s*\n\s*for\s+\w+\s+in\s+word\s*:\s*\n\s*\w+\s*\+=\s*\w+\s*\n\s*print\s*\(\s*\w+\s*\)/.test(code)
+  }
+];
+
+function renderTasks(tasks, containerId, scoreId, barId, totalId) {
+  const container = document.getElementById(containerId);
+  document.getElementById(totalId).textContent = tasks.length;
+  let solved = 0;
+
+  tasks.forEach((task, i) => {
+    const div = document.createElement('div');
+    div.className = 'task';
+    div.innerHTML = `
+      <h3>${task.title}</h3>
+      <p>${task.desc}</p>
+      <div class="expected">${task.expected}</div>
+      <textarea id="code_${containerId}_${i}" placeholder="Ваш код на Python..."></textarea>
+      <div class="hint" id="hint_${containerId}_${i}">💡 ${task.hint}</div>
+      <div class="result" id="res_${containerId}_${i}"></div>
+      <div class="buttons">
+        <button class="action btn-check" data-i="${i}">Проверить</button>
+        <button class="action btn-hint" data-i="${i}">Подсказка</button>
+        <button class="action btn-skip" data-i="${i}">Пропустить</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  container.querySelectorAll('.btn-check').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = +e.target.dataset.i;
+      const code = document.getElementById(`code_${containerId}_${i}`).value.trim();
+      const res = document.getElementById(`res_${containerId}_${i}`);
+      res.classList.add('show');
+      
+      if (!noRange(code)) {
+        res.className = 'result show err';
+        res.textContent = '❌ В этом тренажёре использование функции range() запрещено! Попробуйте перебирать строку напрямую.';
+        return;
+      }
+      
+      if (tasks[i].check(code)) {
+        res.className = 'result show ok';
+        res.textContent = '✅ Верно! Отличная работа!';
+        if (!e.target.dataset.done) {
+          e.target.dataset.done = "1";
+          solved++;
+          document.getElementById(scoreId).textContent = solved;
+          document.getElementById(barId).style.width = (solved / tasks.length * 100) + '%';
+        }
+      } else {
+        res.className = 'result show err';
+        res.textContent = '❌ Пока неверно. Проверьте синтаксис, имена переменных и попробуйте снова.';
+      }
+    });
+  });
+
+  container.querySelectorAll('.btn-hint').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = +e.target.dataset.i;
+      document.getElementById(`hint_${containerId}_${i}`).classList.add('show');
+    });
+  });
+
+  container.querySelectorAll('.btn-skip').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = +e.target.dataset.i;
+      const ta = document.getElementById(`code_${containerId}_${i}`);
+      ta.value = tasks[i].hint;
+      ta.focus();
+    });
+  });
+}
+
+renderTasks(tasks1, 'tasks1', 'score1', 'bar1', 'total1');
+renderTasks(tasks2, 'tasks2', 'score2', 'bar2', 'total2');
+renderTasks(tasks3, 'tasks3', 'score3', 'bar3', 'total3');
+</script>
+</body>
+</html>
